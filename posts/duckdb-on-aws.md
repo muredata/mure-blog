@@ -3,7 +3,7 @@ title: "Running DuckDB on AWS with S3 Tables and Apache Iceberg"
 date: "2026-11-24"
 description: "DuckDB 2.0 and the DuckDB UI on AWS Fargate, querying Iceberg tables in Amazon S3 Tables and secured with CloudFront, WAF and Cognito."
 category: "Engineering"
-author: "Mure Team"
+author: "Mure Team, Angel Conde"
 cover_tone: "sage"
 ---
 
