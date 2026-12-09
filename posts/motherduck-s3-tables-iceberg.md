@@ -1,5 +1,5 @@
 ---
-title: "MotherDuck with Apache Iceberg tables in Amazon S3 Tables"
+title: "MotherDuck with Apache Iceberg and Amazon S3 Tables"
 date: "2026-12-09"
 description: "MotherDuck querying and writing Iceberg tables in Amazon S3 Tables, with the same tables read from a laptop and the browser."
 category: "Engineering"
