@@ -1,9 +1,9 @@
 ---
-title: "MotherDuck with Apache Iceberg and Amazon S3 Tables"
+title: "MotherDuck with Amazon S3 Tables and Apache Iceberg"
 date: "2026-12-09"
 description: "MotherDuck querying and writing Iceberg tables in Amazon S3 Tables, with the same tables read from a laptop and the browser."
 category: "Engineering"
-author: "Mure Team, Luka Lovesevic"
+author: "Mure Team, Luka Lovosevic"
 cover_tone: "lilac-butter"
 published: true
 ---
@@ -72,9 +72,15 @@ The repo also has a local harness to run the Dive outside the MotherDuck app. It
 
 ## Dual execution on Iceberg
 
-A DuckDB client attached to MotherDuck plans each query once and runs each part either locally or in MotherDuck. In our queries, the Iceberg scan ran in MotherDuck.
+DuckDB on the laptop can attach MotherDuck (`ATTACH 'md:'`) and mix local and MotherDuck tables in one query. DuckDB splits the work between the two. In our queries, the Iceberg scan ran in MotherDuck.
 
-In our run, joining a 3-row local table to the 50.8 million-row `items` table took 36 seconds (Luka: 32). Right after it, the same lookup written as `WHERE "by" IN (...)` took 0.75 seconds, and with the 3-row table in MotherDuck, 0.57 seconds.
+We looked up the items of 3 users in the 50.8M-row `items` table, three ways, one after the other:
+
+- 3-row local table joined to `items`: 36 s (Luka: 32).
+- `WHERE "by" IN (...)`: 0.75 s.
+- 3-row table in MotherDuck joined to `items`: 0.57 s.
+
+Luka's README shows why the first is slow: all `by` values are downloaded to the laptop for the join (`EXPLAIN ANALYZE`, DuckDB 1.5.6). The other two ran with the `by` column cached; cold, Luka measured 1.3 and 4.3 s.
 
 ## Try it
 
