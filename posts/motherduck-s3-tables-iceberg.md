@@ -48,21 +48,21 @@ The secret is an access key for an IAM user scoped to the demo buckets, not a ro
 ## Landing and enriching the data
 
 - **Load**: the raw Parquet files are staged in S3, then one `CREATE TABLE AS` in MotherDuck writes the 41.8 million rows to Iceberg.
-- **Keep it fresh**: newer items are appended in batches of 500,000 ids. Each batch is one Iceberg commit, so a stopped run leaves no gaps or duplicates. Luka used MotherDuck's public `hacker_news` share; we used the [`adhikasp/hackernews`](https://huggingface.co/datasets/adhikasp/hackernews) dataset on Hugging Face.
+- **Keep it fresh**: newer items are appended in batches of 500,000 ids. Each batch is one Iceberg commit, so a stopped run leaves no gaps or duplicates. Luka used MotherDuck's public `hacker_news` share. We used the [`adhikasp/hackernews`](https://huggingface.co/datasets/adhikasp/hackernews) dataset on Hugging Face.
 - **Enrich**: a Flight classifies titles with 20+ points using `prompt_jev()` and rebuilds two small serving tables for the Dive. It only classifies titles it hasn't seen, so the AI cost follows the new rows.
 
 Every result is written back to Iceberg, so DuckDB on the laptop reads the enriched tables too.
 
 ## Same tables, three places
 
-The demo queries the same Iceberg tables from plain DuckDB on a laptop, from MotherDuck, and from DuckDB-Wasm in a Dive. Our laptop was in Spain and MotherDuck in Frankfurt; Luka's laptop was in Croatia and MotherDuck in us-east-1.
+The demo queries the same Iceberg tables from plain DuckDB on a laptop, from MotherDuck, and from DuckDB-Wasm in a Dive. Our laptop was in Spain, Luka's in Croatia. MotherDuck ran in Frankfurt for us and in us-east-1 for him.
 
 | Query | Laptop (DuckDB) | MotherDuck | Browser (DuckDB-Wasm) |
 |---|---|---|---|
 | Full scan with `ILIKE` on 50.8M rows | 317 s (Luka: 572 s) | 5.3 s (Luka: 28 s) | not copied |
 | Dive panel on a 65K-row table | 0.71 s first, 0.09 s repeat (Luka: 2.4 s, 0.17 s) | 0.40 s first, 0.12 s repeat (Luka: 0.34 s) | 0.10 to 0.12 s |
 
-The laptop and MotherDuck columns were timed with the DuckDB CLI on the laptop; the browser column is clicks in the Dive hosted in MotherDuck.
+The laptop and MotherDuck columns were timed with the DuckDB CLI on the laptop, and the browser column by clicking in the Dive hosted in MotherDuck.
 
 Browser mode first copies the serving tables (85K rows) into the tab, which took 3.5 seconds, and that copy is a snapshot: a new Iceberg commit means copying again.
 
@@ -102,7 +102,7 @@ The rest (append, Flights, Dive) is in the [README](https://github.com/lukalovos
 
 This is a demo. Some considerations:
 
-- **"One prompt" is a reconstruction.** The real build took several Claude Code sessions. We didn't run the repo's prompt; we followed the README.
+- **"One prompt" is a reconstruction.** The real build took several Claude Code sessions. We followed the README instead of running the repo's prompt.
 - **We skipped the resize Flight.** The repo has a second Flight, `duckling-resize`, that lets the Dive change the size of the MotherDuck instance (the Duckling) live. We didn't set it up, and it doesn't affect the numbers above.
 - **Iceberg writes in MotherDuck have limits.** There is no `CREATE OR REPLACE`, so rebuilds are `DROP` then `CREATE`.
 - **No performance testing.** The numbers above are from one run or a few clicks, not a benchmark.
